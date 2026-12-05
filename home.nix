@@ -1,8 +1,8 @@
 { config, pkgs, inputs, ... }:
 
 {
-  home.username = "athena";
-  home.homeDirectory = "/home/athena";
+  home.username = "hades";
+  home.homeDirectory = "/home/hades";
   home.stateVersion = "26.05";
 
   imports = [

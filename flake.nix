@@ -1,5 +1,5 @@
 {
-  description = "athena NixOS configuration";
+  description = "hades NixOS configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -38,7 +38,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { inherit inputs; };
-            home-manager.users.athena = import ./home.nix;
+            home-manager.users.hades = import ./home.nix;
           }
         ];
       };

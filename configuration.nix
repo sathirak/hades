@@ -1,4 +1,4 @@
-# NixOS system configuration — managed from ~/.config/nix-athena
+# NixOS system configuration — managed from ~/.config/nix-hades
 # Apply with: nixup
 
 { config, pkgs, ... }:
@@ -19,7 +19,7 @@
   };
 
   # Networking
-  networking.hostName = "nixos";
+  networking.hostName = "hades";
   networking.networkmanager.enable = true;
 
   # Locale / time
@@ -77,9 +77,9 @@
   };
 
   # User
-  users.users.athena = {
+  users.users.hades = {
     isNormalUser = true;
-    description = "athena";
+    description = "hades";
     extraGroups = [ "networkmanager" "wheel" "video" "audio" "input" ];
     shell = pkgs.fish;
   };
@@ -233,7 +233,7 @@
 
     (pkgs.writeShellScriptBin "nixup" ''
       set -euo pipefail
-      exec sudo nixos-rebuild switch --flake /home/athena/.config/nix-athena#nixos "$@"
+      exec sudo nixos-rebuild switch --flake /home/hades/.config/nix-hades#nixos "$@"
     '')
   ];
 
