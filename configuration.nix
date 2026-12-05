@@ -26,21 +26,14 @@
   time.timeZone = "Asia/Colombo";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Desktop: Hyprland (Caelestia) via greetd
-  programs.hyprland = {
-    enable = true;
-    xwayland.enable = true;
-  };
+  # Desktop: GNOME (50.x on nixos-26.05) via GDM
+  services.displayManager.gdm.enable = true;
 
-  services.greetd = {
-    enable = true;
-    settings = {
-      default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd start-hyprland";
-        user = "greeter";
-      };
-    };
-  };
+  # Skip the gnome-initial-setup first-run wizard
+  services.gnome.gnome-initial-setup.enable = false;
+
+  # dconf backend for GNOME settings
+  programs.dconf.enable = true;
 
   # Keep XKB options for console / XWayland without enabling a full X desktop
   services.xserver.xkb = {
@@ -53,14 +46,19 @@
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
+      xdg-desktop-portal-gnome
       xdg-desktop-portal-gtk
-      xdg-desktop-portal-hyprland
     ];
+    # xdg-desktop-portal >= 1.17 needs an explicit backend choice
+    config = {
+      gnome.default = [ "gnome" "gtk" ];
+      common.default = [ "gnome" "gtk" ];
+    };
   };
 
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
+  security.pam.services.gdm.enableGnomeKeyring = true;
 
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
@@ -90,7 +88,7 @@
   # Run generic Linux binaries (Cursor agent, AppImages, etc.)
   programs.nix-ld.enable = true;
 
-  # Graphics (needed for Steam / 32-bit games)
+  # Graphics
   hardware.graphics.enable = true;
   hardware.graphics.enable32Bit = true;
 
@@ -104,13 +102,6 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
     # Helps suspend/resume on laptops/desktops with this card
     powerManagement.enable = true;
-  };
-
-  # Steam
-  programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = true;
-    dedicatedServer.openFirewall = true;
   };
 
   # Helium browser (default)
@@ -136,8 +127,7 @@
     TERMINAL = "ghostty";
     EDITOR = "nvim";
     VISUAL = "nvim";
-    NIXOS_OZONE_WL = "1";
-    # NVIDIA + Wayland / Hyprland
+    # NVIDIA + Wayland
     LIBVA_DRIVER_NAME = "nvidia";
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
@@ -171,51 +161,34 @@
     psmisc
     usbutils
     pciutils
-    lutris
-    protonup-qt
-    wineWowPackages.stable
     qbittorrent
 
-    # Caelestia / Hyprland deps
-    foot
+    # GNOME
+    gnome-shell
+    gnome-session
+    gnome-control-center
+    gnome-tweaks
+    adw-gtk3
+    gnome-themes-extra
+    papirus-icon-theme
+    papirus-folders
+    bibata-cursors
+    glib # gsettings
+    polkit_gnome
+
+    # Shell & everyday tools
     fish
-    thunar
     starship
     fastfetch
     btop
     micro
-    adw-gtk3
-    papirus-icon-theme
-    papirus-folders
-    bibata-cursors
-    rose-pine-hyprcursor
-    hyprcursor
+    thunar
     wl-clipboard
-    wtype # Win+C / Win+V send Ctrl+C/V into focused apps
-    hyprlandPlugins.hyprspace
-    (pkgs.writeShellScriptBin "load-hyprspace" ''
-      set -euo pipefail
-      plugin="${pkgs.hyprlandPlugins.hyprspace}/lib/libhyprspace.so"
-      if ! hyprctl plugin list 2>/dev/null | grep -q Hyprspace; then
-        hyprctl plugin load "$plugin"
-      fi
-    '')
-    (pkgs.writeShellScriptBin "caelestia-launcher" ''
-      set -euo pipefail
-      fs="$(hyprctl activewindow -j 2>/dev/null | ${pkgs.jq}/bin/jq -r '.fullscreen // 0')"
-      if [ "$fs" = "2" ]; then
-        hyprctl dispatch 'hl.dsp.window.fullscreen({mode="fullscreen"})' >/dev/null || true
-        sleep 0.05
-      fi
-      exec caelestia shell drawers toggle launcher
-    '')
     cliphist
-    hyprpicker
     swappy
     grim
     slurp
     pwvucontrol
-    polkit_gnome
     libnotify
     jq
     trash-cli
@@ -227,9 +200,6 @@
     bluez
     bluez-tools
     playerctl
-    glib # gsettings
-    gnome-themes-extra
-    tuigreet
 
     (pkgs.writeShellScriptBin "nixup" ''
       set -euo pipefail

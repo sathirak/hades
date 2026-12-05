@@ -11,9 +11,6 @@
 
     helium.url = "github:oxcl/nix-flake-helium-browser";
     helium.inputs.nixpkgs.follows = "nixpkgs";
-
-    # Uses its own nixpkgs-unstable (quickshell / shell deps); do not follows.
-    caelestia-shell.url = "github:caelestia-dots/shell";
   };
 
   outputs =
@@ -22,7 +19,6 @@
       nixpkgs,
       home-manager,
       helium,
-      caelestia-shell,
       ...
     }@inputs:
     {
