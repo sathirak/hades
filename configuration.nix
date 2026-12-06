@@ -105,7 +105,9 @@ in
 
   systemd.services.openrgb-disable-rgb = {
     description = "Switch off ASUS Aura RGB lighting";
-    wantedBy = [ "multi-user.target" ];
+    # Re-run whenever the OpenRGB server (re)starts, so the lighting stays off
+    wantedBy = [ "openrgb.service" ];
+    partOf = [ "openrgb.service" ];
     after = [ "openrgb.service" ];
     serviceConfig = {
       Type = "oneshot";
@@ -126,6 +128,16 @@ in
           sleep 1
         done
 
+        # Wait until the server has actually detected a controller — the
+        # client happily talks to a server that has no devices yet
+        for _ in $(seq 1 60); do
+          if "$openrgb" --client "$host:$port" --list-devices 2>/dev/null \
+            | grep -qE '^[0-9]+: '; then
+            break
+          fi
+          sleep 1
+        done
+
         # "off" puts every controller (board Aura LEDs, RGB/ARGB headers and
         # anything else Aura drives) into its Off mode.
         "$openrgb" --client "$host:$port" --mode off --color 000000
@@ -134,7 +146,14 @@ in
   };
 
   # DeepCool AK620 DIGITAL SE display on the CPU cooler
-  services.hardware.deepcool-digital-linux.enable = true;
+  services.hardware.deepcool-digital-linux = {
+    enable = true;
+    # Full dashboard (CPU + GPU info) instead of the temperature only
+    extraArgs = [
+      "--mode"
+      "auto"
+    ];
+  };
 
   services.udev.extraRules = ''
     # DeepCool AK620 DIGITAL SE — HID raw access for the display
