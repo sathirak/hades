@@ -9,7 +9,10 @@ set -uo pipefail
 
 interval="${VIPER_RGB_INTERVAL:-30}"
 
+# The applier lives next to this script
+here="$(cd "$(dirname "$0")" && pwd)"
+
 while true; do
-  viper-rgb || echo "viper-rgb: failed to apply the colour" >&2
+  "$here/viper-rgb" || echo "viper-rgb: failed to apply the colour" >&2
   sleep "$interval"
 done
