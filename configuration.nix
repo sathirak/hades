@@ -111,8 +111,12 @@ in
   # headers) — a calm static warm white instead of the usual rainbow.
   systemd.services.openrgb-motherboard-lighting = {
     description = "Set the ASUS Aura motherboard lighting to warm white";
-    # Re-run whenever the OpenRGB server (re)starts, so the lighting stays put
-    wantedBy = [ "openrgb.service" ];
+    # Started on its own at boot and again whenever the OpenRGB server
+    # (re)starts, so the lighting is always set
+    wantedBy = [
+      "multi-user.target"
+      "openrgb.service"
+    ];
     partOf = [ "openrgb.service" ];
     after = [ "openrgb.service" ];
     serviceConfig = {
