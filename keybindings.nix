@@ -7,27 +7,43 @@
 #       → window management actions (close, fullscreen, ...)
 #
 #   * org.gnome.settings-daemon.plugins.media-keys
-#       → "custom-keybindings" (the Settings ▸ Keyboard ▸ Custom Shortcuts
-#         mechanism) and the "search" action, which gnome-settings-daemon
-#         forwards to org.gnome.Shell.FocusSearch (the overview search).
+#       → "search" (gnome-settings-daemon forwards it to
+#         org.gnome.Shell.FocusSearch, i.e. the overview search) and
+#         "custom-keybindings", which is the mechanism behind
+#         Settings ▸ Keyboard ▸ Custom Shortcuts.
 #
 # The Super key is used as the macOS "Command" key — that is where it sits
 # physically on a Mac keyboard, and GNOME already maps it to Meta.
+#
+# Note on custom shortcuts (GNOME 45+): "custom-keybindings" is a list of
+# GSettings *paths*, and every shortcut lives in its own group below
+# /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ with the
+# keys name / command / binding.
 
 { lib }:
 
 let
-  gv = lib.gvariant;
+  base = "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings";
 
-  # A custom shortcut: the (name, command, accelerator) tuple that
-  # org.gnome.settings-daemon.plugins.media-keys expects.
+  # A custom shortcut: the GSettings path, plus its name / command / binding.
   custom =
-    name: command: accelerator:
-    gv.mkTuple [
-      (gv.mkString name)
-      (gv.mkString command)
-      (gv.mkString accelerator)
-    ];
+    index: name: command: accelerator:
+    {
+      path = "/${base}/${toString index}/";
+      group = "${base}/${toString index}";
+      attrs = {
+        name = name;
+        command = command;
+        binding = accelerator;
+      };
+    };
+
+  shortcuts = [
+    (custom 0 "Terminal" "ghostty" "<Super>t")
+    (custom 1 "Files" "nautilus" "<Super>e")
+    (custom 2 "Browser" "helium" "<Super>b")
+    (custom 3 "Settings" "gnome-control-center" "<Super>comma")
+  ];
 in
 {
   "org/gnome/desktop/wm/keybindings" = {
@@ -47,11 +63,9 @@ in
     search = [ "<Super>space" ];
 
     # Settings ▸ Keyboard ▸ Custom Shortcuts
-    custom-keybindings = gv.mkArray [
-      (custom "Terminal" "ghostty" "<Super>t")
-      (custom "Files" "nautilus" "<Super>e")
-      (custom "Browser" "helium" "<Super>b")
-      (custom "Settings" "gnome-control-center" "<Super>comma")
-    ];
+    custom-keybindings = map (s: s.path) shortcuts;
   };
 }
+# Each custom shortcut lives in its own group below
+# /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/
+// lib.listToAttrs (map (s: { name = s.group; value = s.attrs; }) shortcuts)
