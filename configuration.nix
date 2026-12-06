@@ -86,6 +86,61 @@ in
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
 
+  # ASUS Aura RGB lighting (TUF GAMING X570-PLUS) — run the OpenRGB SDK
+  # server and switch the lighting off, see openrgb-disable-rgb below.
+  services.hardware.openrgb.enable = true;
+
+  # The module binds the OpenRGB SDK server to 0.0.0.0 by default — keep it
+  # on localhost only, it is not meant to be reachable from the network.
+  systemd.services.openrgb.serviceConfig.ExecStart = lib.mkForce (
+    lib.escapeShellArgs [
+      (lib.getExe pkgs.openrgb)
+      "--server"
+      "--server-host"
+      "127.0.0.1"
+      "--server-port"
+      (toString config.services.hardware.openrgb.server.port)
+    ]
+  );
+
+  systemd.services.openrgb-disable-rgb = {
+    description = "Switch off ASUS Aura RGB lighting";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "openrgb.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = pkgs.writeShellScript "openrgb-disable-rgb" ''
+        set -euo pipefail
+
+        openrgb=${pkgs.openrgb}/bin/openrgb
+        host=127.0.0.1
+        port=${toString config.services.hardware.openrgb.server.port}
+
+        # Wait for the OpenRGB SDK server to accept connections
+        for _ in $(seq 1 60); do
+          if (exec 3<>"/dev/tcp/$host/$port") 2>/dev/null; then
+            exec 3<&- 3>&-
+            break
+          fi
+          sleep 1
+        done
+
+        # "off" puts every controller (board Aura LEDs, RGB/ARGB headers and
+        # anything else Aura drives) into its Off mode.
+        "$openrgb" --client "$host:$port" --mode off --color 000000
+      '';
+    };
+  };
+
+  # DeepCool AK620 DIGITAL SE display on the CPU cooler
+  services.hardware.deepcool-digital-linux.enable = true;
+
+  services.udev.extraRules = ''
+    # DeepCool AK620 DIGITAL SE — HID raw access for the display
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3633", MODE="0666"
+  '';
+
   # Printing & audio
   services.printing.enable = true;
   services.pulseaudio.enable = false;
