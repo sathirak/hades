@@ -39,6 +39,10 @@ in
   # dconf backend for GNOME settings
   programs.dconf.enable = true;
 
+  # Build the icon theme caches (needed for the MacTahoe icon theme to be
+  # looked up efficiently; off by default when there is no X11 server)
+  gtk.iconCache.enable = true;
+
   # MacTahoe GTK theme (system-wide default for all users)
   programs.dconf.profiles.user.databases = [
     {
