@@ -19,6 +19,8 @@
       "org/gnome/desktop/interface" = {
         gtk-theme = "MacTahoe-Dark";
         color-scheme = "prefer-dark";
+        icon-theme = "MacTahoe";
+        cursor-theme = "MacTahoe";
       };
     };
   };

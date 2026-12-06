@@ -5,6 +5,7 @@
 
 let
   macTahoe = pkgs.callPackage ./pkgs/mac-tahoe-gtk-theme.nix { };
+  macTahoeIcons = pkgs.callPackage ./pkgs/mac-tahoe-icon-theme.nix { };
 in
 {
   imports = [
@@ -45,6 +46,8 @@ in
         "org/gnome/desktop/interface" = {
           gtk-theme = "MacTahoe-Dark";
           color-scheme = "prefer-dark";
+          icon-theme = "MacTahoe";
+          cursor-theme = "MacTahoe";
         };
       };
     }
@@ -196,6 +199,9 @@ in
     # MacTahoe GTK theme (macOS Tahoe look)
     macTahoe.macTahoeGtkThemeDark
     macTahoe.macTahoeGtkThemeLight
+
+    # MacTahoe icon theme + MacTahoe cursors
+    macTahoeIcons
 
     # Shell & everyday tools
     fish

@@ -34,6 +34,11 @@ let
         mkdir -p "$themeDir"
         xz -dc "$src" | tar -x --strip-components=1 -C "$themeDir"
 
+        # The upstream metatheme points at a cursor theme that it does not ship
+        # ("MACTAHOE-cursors"). The MacTahoe cursors are part of the MacTahoe
+        # icon theme, so point the metatheme at that one.
+        sed -i "s/^CursorTheme=.*/CursorTheme=MacTahoe/" "$themeDir/index.theme"
+
         runHook postInstall
       '';
 
