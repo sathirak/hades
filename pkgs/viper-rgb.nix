@@ -21,8 +21,10 @@ stdenvNoCC.mkDerivation {
 
     mkdir -p "$out/bin"
     cp ${./viper-rgb.sh} "$out/bin/viper-rgb"
-    chmod +x "$out/bin/viper-rgb"
+    cp ${./viper-rgb-daemon.sh} "$out/bin/viper-rgb-daemon"
+    chmod +x "$out/bin/viper-rgb" "$out/bin/viper-rgb-daemon"
     wrapProgram "$out/bin/viper-rgb" --prefix PATH : ${lib.makeBinPath [ i2c-tools ]}
+    wrapProgram "$out/bin/viper-rgb-daemon" --prefix PATH : ${lib.makeBinPath [ i2c-tools ]}
 
     runHook postInstall
   '';

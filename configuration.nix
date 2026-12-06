@@ -168,17 +168,16 @@ in
     description = "Patriot Viper RGB memory lighting";
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${viperRgb}/bin/viper-rgb";
+      Type = "simple";
+      ExecStart = "${viperRgb}/bin/viper-rgb-daemon";
       # Black = lighting off. Set R/G/B for a single colour instead.
       Environment = [
         "VIPER_RGB_R=0"
         "VIPER_RGB_G=0"
         "VIPER_RGB_B=0"
       ];
-      # Re-apply every 30s, the controller can drift back to its default effect
       Restart = "always";
-      RestartSec = "30s";
+      RestartSec = "10s";
     };
   };
 
