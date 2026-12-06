@@ -3,6 +3,9 @@
 
 { config, pkgs, ... }:
 
+let
+  macTahoe = pkgs.callPackage ./pkgs/mac-tahoe-gtk-theme.nix { };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -34,6 +37,18 @@
 
   # dconf backend for GNOME settings
   programs.dconf.enable = true;
+
+  # MacTahoe GTK theme (system-wide default for all users)
+  programs.dconf.profiles.user.databases = [
+    {
+      settings = {
+        "org/gnome/desktop/interface" = {
+          gtk-theme = "MacTahoe-Dark";
+          color-scheme = "prefer-dark";
+        };
+      };
+    }
+  ];
 
   # Keep XKB options for console / XWayland without enabling a full X desktop
   services.xserver.xkb = {
@@ -177,6 +192,10 @@
     bibata-cursors
     glib # gsettings
     polkit_gnome
+
+    # MacTahoe GTK theme (macOS Tahoe look)
+    macTahoe.macTahoeGtkThemeDark
+    macTahoe.macTahoeGtkThemeLight
 
     # Shell & everyday tools
     fish
