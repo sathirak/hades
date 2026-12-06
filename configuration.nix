@@ -7,6 +7,9 @@ let
   macTahoe = pkgs.callPackage ./pkgs/mac-tahoe-gtk-theme.nix { };
   macTahoeIcons = pkgs.callPackage ./pkgs/mac-tahoe-icon-theme.nix { };
   viperRgb = pkgs.callPackage ./pkgs/viper-rgb.nix { };
+
+  # Warm white for the motherboard lighting (RGB, a soft ~3000 K tint)
+  moboWarmWhite = "FFD9B0";
 in
 {
   imports = [
@@ -104,16 +107,18 @@ in
     ]
   );
 
-  systemd.services.openrgb-disable-rgb = {
-    description = "Switch off ASUS Aura RGB lighting";
-    # Re-run whenever the OpenRGB server (re)starts, so the lighting stays off
+  # ASUS Aura lighting of the motherboard (board LEDs and the RGB/ARGB
+  # headers) — a calm static warm white instead of the usual rainbow.
+  systemd.services.openrgb-motherboard-lighting = {
+    description = "Set the ASUS Aura motherboard lighting to warm white";
+    # Re-run whenever the OpenRGB server (re)starts, so the lighting stays put
     wantedBy = [ "openrgb.service" ];
     partOf = [ "openrgb.service" ];
     after = [ "openrgb.service" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      ExecStart = pkgs.writeShellScript "openrgb-disable-rgb" ''
+      ExecStart = pkgs.writeShellScript "openrgb-motherboard-lighting" ''
         set -euo pipefail
 
         openrgb=${pkgs.openrgb}/bin/openrgb
@@ -139,9 +144,9 @@ in
           sleep 1
         done
 
-        # "off" puts every controller (board Aura LEDs, RGB/ARGB headers and
-        # anything else Aura drives) into its Off mode.
-        "$openrgb" --client "$host:$port" --mode off --color 000000
+        # Static warm white on every zone of the Aura controller
+        # (board LEDs, RGB header and ARGB header).
+        "$openrgb" --client "$host:$port" --mode static --color ${moboWarmWhite}
       '';
     };
   };
