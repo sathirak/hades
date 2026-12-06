@@ -184,8 +184,9 @@ in
     description = "Re-apply the Patriot Viper RGB memory setting";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnBootSec = "30s";
-      OnUnitInactiveSec = "30s";
+      # Every 30 seconds
+      OnCalendar = "*-*-* *:*:0/30";
+      Persistent = false;
       Unit = "patriot-viper-rgb.service";
     };
   };
