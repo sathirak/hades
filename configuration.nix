@@ -1,7 +1,7 @@
 # NixOS system configuration — managed from ~/.config/nix-hades
 # Apply with: nixup
 
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   macTahoe = pkgs.callPackage ./pkgs/mac-tahoe-gtk-theme.nix { };
@@ -53,7 +53,8 @@ in
           icon-theme = "MacTahoe";
           cursor-theme = "MacTahoe";
         };
-      };
+      }
+      // import ./keybindings.nix { inherit lib; };
     }
   ];
 
