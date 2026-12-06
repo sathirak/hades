@@ -176,18 +176,9 @@ in
         "VIPER_RGB_G=0"
         "VIPER_RGB_B=0"
       ];
-    };
-  };
-
-  # Re-apply it now and then, the controller can drift back to its default effect
-  systemd.timers.patriot-viper-rgb = {
-    description = "Re-apply the Patriot Viper RGB memory setting";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      # Every 30 seconds
-      OnCalendar = "*-*-* *:*:0/30";
-      Persistent = false;
-      Unit = "patriot-viper-rgb.service";
+      # Re-apply every 30s, the controller can drift back to its default effect
+      Restart = "always";
+      RestartSec = "30s";
     };
   };
 
