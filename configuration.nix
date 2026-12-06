@@ -265,6 +265,16 @@ in
     LIBVA_DRIVER_NAME = "nvidia";
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+    # OpenTUI (opencode) talks to the X11/Wayland clipboard by dlopen()ing
+    # libxcb and libwayland-client. On NixOS both live in the store and are
+    # not on the dynamic loader path, so every clipboard backend reports
+    # "unsupported" ("Clipboard read is not supported on this system").
+    # GNOME has no data-control protocol, so the X11 fallback via XWayland
+    # is the one that matters there.
+    LD_LIBRARY_PATH = lib.makeSearchPathOutput "lib" [
+      pkgs.libxcb
+      pkgs.wayland
+    ];
   };
 
   fonts.packages = with pkgs; [
