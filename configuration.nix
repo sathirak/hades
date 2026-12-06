@@ -169,7 +169,6 @@ in
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
-      RemainAfterExit = true;
       ExecStart = "${viperRgb}/bin/viper-rgb";
       # Black = lighting off. Set R/G/B for a single colour instead.
       Environment = [
@@ -186,7 +185,7 @@ in
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "30s";
-      OnUnitActiveSec = "30s";
+      OnUnitInactiveSec = "30s";
       Unit = "patriot-viper-rgb.service";
     };
   };
