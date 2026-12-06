@@ -120,6 +120,8 @@
     "x-scheme-handler/https" = "helium.desktop";
     "x-scheme-handler/about" = "helium.desktop";
     "x-scheme-handler/unknown" = "helium.desktop";
+    # File manager
+    "inode/directory" = "org.gnome.Nautilus.desktop";
   };
 
   environment.sessionVariables = {
@@ -182,7 +184,7 @@
     fastfetch
     btop
     micro
-    thunar
+    nautilus # GNOME Files
     wl-clipboard
     cliphist
     swappy
