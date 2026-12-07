@@ -6,7 +6,6 @@
 let
   macTahoe = pkgs.callPackage ./pkgs/mac-tahoe-gtk-theme.nix { };
   macTahoeIcons = pkgs.callPackage ./pkgs/mac-tahoe-icon-theme.nix { };
-  viperRgb = pkgs.callPackage ./pkgs/viper-rgb.nix { };
 
   # Warm white for the motherboard lighting (RGB, a soft ~3000 K tint)
   moboWarmWhite = "FFD9B0";
@@ -163,31 +162,6 @@ in
       "--mode"
       "auto"
     ];
-  };
-
-  # Patriot Viper RGB memory (2x16 GB Patriot Viper DDR4-3600) — the RAM
-  # lighting is driven by a controller on the SMBus that OpenRGB does not
-  # auto-detect, so it is addressed directly.
-  boot.kernelModules = [
-    "i2c-dev"
-    "i2c-piix4"
-  ];
-
-  systemd.services.patriot-viper-rgb = {
-    description = "Patriot Viper RGB memory lighting";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${viperRgb}/bin/viper-rgb-daemon";
-      # Plain white. Change R/G/B for another colour.
-      Environment = [
-        "VIPER_RGB_R=255"
-        "VIPER_RGB_G=255"
-        "VIPER_RGB_B=255"
-      ];
-      Restart = "always";
-      RestartSec = "10s";
-    };
   };
 
   services.udev.extraRules = ''
