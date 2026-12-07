@@ -179,11 +179,11 @@ in
     serviceConfig = {
       Type = "simple";
       ExecStart = "${viperRgb}/bin/viper-rgb-daemon";
-      # Black = lighting off. Set R/G/B for a single colour instead.
+      # Plain white. Change R/G/B for another colour.
       Environment = [
-        "VIPER_RGB_R=0"
-        "VIPER_RGB_G=0"
-        "VIPER_RGB_B=0"
+        "VIPER_RGB_R=255"
+        "VIPER_RGB_G=255"
+        "VIPER_RGB_B=255"
       ];
       Restart = "always";
       RestartSec = "10s";
@@ -194,6 +194,13 @@ in
     # DeepCool AK620 DIGITAL SE — HID raw access for the display
     SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3633", MODE="0666"
   '';
+
+  # Power button: a single (or long) press shuts the machine down gracefully
+  # through systemd (poweroff.target), not a hard cut.
+  services.logind.settings.Login = {
+    HandlePowerKey = "poweroff";
+    HandlePowerKeyLongPress = "poweroff";
+  };
 
   # Printing & audio
   services.printing.enable = true;
@@ -261,6 +268,13 @@ in
     TERMINAL = "ghostty";
     EDITOR = "nvim";
     VISUAL = "nvim";
+    # GNOME Shell keeps its GSettings schemas (org.gnome.shell.keybindings,
+    # org.gnome.shell.app-switcher, ...) in its own gsettings-schemas
+    # directory. gnome-control-center needs them for Keyboard ▸ shortcuts and
+    # the Multitasking panel and crashes without them. The NixOS GNOME
+    # desktop module normally adds this for every session package, but this
+    # setup manages the GNOME session manually, so add it here.
+    XDG_DATA_DIRS = [ "${pkgs.gnome-shell}/share/gsettings-schemas/${pkgs.gnome-shell.name}" ];
     # NVIDIA + Wayland
     LIBVA_DRIVER_NAME = "nvidia";
     GBM_BACKEND = "nvidia-drm";
@@ -271,7 +285,7 @@ in
     # "unsupported" ("Clipboard read is not supported on this system").
     # GNOME has no data-control protocol, so the X11 fallback via XWayland
     # is the one that matters there.
-    LD_LIBRARY_PATH = lib.makeSearchPathOutput "lib" [
+    LD_LIBRARY_PATH = lib.makeSearchPathOutput "out" "lib" [
       pkgs.libxcb
       pkgs.wayland
     ];
@@ -298,6 +312,9 @@ in
     tree-sitter
     gcc # tree-sitter builds parsers with `cc`
     git
+    gh
+    lazygit
+    tig
     wget
     curl
     htop
