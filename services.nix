@@ -212,6 +212,9 @@ in
     pulse.enable = true;
   };
 
+  # Gaming
+  programs.steam.enable = true;
+
   # Helium browser (default)
   programs.helium.enable = true;
 
