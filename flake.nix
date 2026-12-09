@@ -26,7 +26,15 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs; };
         modules = [
-          ./configuration.nix
+          # One file per component
+          ./hardware.nix
+          ./compute.nix
+          ./networking.nix
+          ./security.nix
+          ./services.nix
+          ./system.nix
+          ./users.nix
+
           helium.nixosModules.default
           { nixpkgs.overlays = [ helium.overlays.default ]; }
           home-manager.nixosModules.home-manager
