@@ -131,7 +131,7 @@ in
 
     (pkgs.writeShellScriptBin "nixup" ''
       set -euo pipefail
-      exec sudo nixos-rebuild switch --flake /home/hades/.config/nix-hades#nixos "$@"
+      exec sudo nixos-rebuild switch --flake /home/Projects/hades#nixos "$@"
     '')
   ];
 

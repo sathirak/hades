@@ -41,7 +41,8 @@ Each component lives in its own flat file.
 
 ## Apply changes
 
-The `nixup` command is a thin wrapper around `nixos-rebuild`:
+The repo lives at `/home/Projects/hades`. The `nixup` command is a thin
+wrapper around `nixos-rebuild`:
 
 ```bash
 nixup
@@ -50,7 +51,7 @@ nixup
 which runs:
 
 ```bash
-sudo nixos-rebuild switch --flake /home/hades/.config/nix-hades#nixos
+sudo nixos-rebuild switch --flake /home/Projects/hades#nixos
 ```
 
 ## Remote usage
