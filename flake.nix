@@ -34,6 +34,7 @@
           ./services.nix
           ./system.nix
           ./users.nix
+          ./games.nix
 
           helium.nixosModules.default
           { nixpkgs.overlays = [ helium.overlays.default ]; }

@@ -16,6 +16,7 @@ Each component lives in its own flat file.
 | `services.nix` | GDM/GNOME session, theming, portals, OpenRGB/DeepCool daemons, audio, printing, default apps, macOS-style keybindings. |
 | `system.nix` | Boot, locale/time, session environment, fonts, system packages, Nix settings. |
 | `users.nix` | The `hades` user and fish login shell. |
+| `games.nix` | Gaming: Steam, Lutris, Wine and game dependencies. |
 | `home.nix` | Home Manager configuration for user `hades`. |
 | `pkgs/` | Locally packaged themes (MacTahoe GTK and icon themes). |
 
